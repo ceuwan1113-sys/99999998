@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 政治獻金大公開 — 錢的流向決定政治的走向</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== LOADING ===== -->
+<div id="loadingOverlay">
+  <div class="loader-logo">💰 政治獻金大公開</div>
+  <div class="loader-bar-bg"><div class="loader-bar-fill" id="loaderBar"></div></div>
+  <div class="loader-text" id="loaderText">讀取資料中…</div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-logo">💰 <span>政治獻金</span>大公開</div>
+  <div class="nav-links">
+    <a href="#" data-page="landing">首頁</a>
+    <a href="#" onclick="quickSearch('');return false">全部候選人</a>
+    <a href="#picks">編輯精選</a>
+  </div>
+</nav>
+
+<!-- ===== LANDING PAGE ===== -->
+<div id="landingPage" class="page active">
+
+  <!-- HERO -->
+  <section id="heroSection">
+    <div class="hero-bg"></div>
+    <div class="floating-bills" id="floatingBills"></div>
+
+    <div class="hero-eyebrow">2016 立法委員選舉政治獻金</div>
+
+    <h1 class="hero-title">錢的流向<br>決定政治的走向</h1>
+
+    <p class="hero-subtitle">
+      每一張選票背後，都有看不見的金流在運作。<br>
+      <strong>261 位候選人</strong>，超過 <strong>30 億元</strong>政治獻金，<br>
+      誰是最大受益者？企業又押注了誰？
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num" id="statTotal">—</div><div class="stat-label">候選人</div></div>
+      <div class="stat-item"><div class="stat-num" id="statMoney">—</div><div class="stat-label">獻金總額</div></div>
+      <div class="stat-item"><div class="stat-num" id="statElected">—</div><div class="stat-label">當選席次</div></div>
+      <div class="stat-item"><div class="stat-num" id="statBiz">—</div><div class="stat-label">企業捐贈</div></div>
+    </div>
+
+    <!-- FILTER PANEL (hero) -->
+    <div class="filter-panel" id="heroFilterPanel">
+      <div class="search-row">
+        <input class="search-input" id="heroNameInput" type="text" placeholder="輸入候選人姓名…" />
+        <button class="btn-search" onclick="runSearch()">搜尋</button>
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="heroParty">
+          <option value="">全部政黨</option>
+        </select>
+        <select class="filter-select" id="heroCity">
+          <option value="">全部縣市</option>
+        </select>
+        <select class="filter-select" id="heroGender">
+          <option value="">性別</option>
+          <option value="男">男</option>
+          <option value="女">女</option>
+        </select>
+        <select class="filter-select" id="heroElected">
+          <option value="">當選狀態</option>
+          <option value="1">已當選</option>
+          <option value="0">未當選</option>
+        </select>
+        <select class="filter-select" id="heroCommittee">
+          <option value="">全部委員會</option>
+        </select>
+        <button class="btn-reset" onclick="resetFilters()">✕ 清除篩選</button>
+      </div>
+      <div class="active-tags" id="heroActiveTags"></div>
+    </div>
+
+    <div class="example-queries">
+      <span class="ex-tag" onclick="quickSearch('','民主進步黨')">🌿 民進黨</span>
+      <span class="ex-tag" onclick="quickSearch('','中國國民黨')">🔵 國民黨</span>
+      <span class="ex-tag" onclick="quickSearch('','時代力量')">⚡ 時代力量</span>
+      <span class="ex-tag" onclick="quickSearch('','親民黨')">🟠 親民黨</span>
+      <span class="ex-tag" onclick="quickSearch('','無黨籍')">⚪ 無黨籍</span>
+      <span class="ex-tag" onclick="quickSearchElected(true)">✓ 當選者</span>
+      <span class="ex-tag" onclick="quickSearch('')">全部 →</span>
+    </div>
+  </section>
+
+  <div class="ornament">◆ ◇ ◆ ◇ ◆</div>
+
+  <!-- EDITOR PICKS -->
+  <section id="picksSection">
+    <div class="section-header">
+      <div class="section-badge">EDITOR'S PICKS</div>
+      <div class="section-title">編輯精選案例</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="picks-grid" id="picksGrid"></div>
+  </section>
+
+  <div style="height:4rem"></div>
+</div><!-- /landingPage -->
+
+<!-- ===== RESULTS PAGE ===== -->
+<div id="resultsPage" class="page">
+
+  <div class="results-header">
+    <!-- inline filter panel -->
+    <div class="filter-panel" id="resultsFilterPanel" style="max-width:1100px;margin:0 auto 1rem">
+      <div class="search-row">
+        <input class="search-input" id="resNameInput" type="text" placeholder="輸入候選人姓名…" />
+        <button class="btn-search" onclick="runSearch()">搜尋</button>
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="resParty">
+          <option value="">全部政黨</option>
+        </select>
+        <select class="filter-select" id="resCity">
+          <option value="">全部縣市</option>
+        </select>
+        <select class="filter-select" id="resGender">
+          <option value="">性別</option>
+          <option value="男">男</option>
+          <option value="女">女</option>
+        </select>
+        <select class="filter-select" id="resElected">
+          <option value="">當選狀態</option>
+          <option value="1">已當選</option>
+          <option value="0">未當選</option>
+        </select>
+        <select class="filter-select" id="resCommittee">
+          <option value="">全部委員會</option>
+        </select>
+        <button class="btn-reset" onclick="resetFilters()">✕ 清除</button>
+      </div>
+      <div class="active-tags" id="resActiveTags"></div>
+    </div>
+
+    <!-- summary -->
+    <div class="results-summary" id="resultsSummary"></div>
+
+    <!-- sort bar -->
+    <div class="sort-bar">
+      <span class="sort-label">排序：</span>
+      <button class="sort-btn active" data-sort="total"     onclick="setSort(this)">獻金總額</button>
+      <button class="sort-btn"        data-sort="biz"       onclick="setSort(this)">企業捐贈</button>
+      <button class="sort-btn"        data-sort="personal"  onclick="setSort(this)">個人捐贈</button>
+      <button class="sort-btn"        data-sort="bizCount"  onclick="setSort(this)">捐贈企業數</button>
+      <button class="sort-btn"        data-sort="votes"     onclick="setSort(this)">得票數</button>
+    </div>
+  </div>
+
+  <div class="results-list">
+    <div class="table-head">
+      <span></span>
+      <span>候選人</span>
+      <span class="th-r">獻金總額</span>
+      <span class="th-r th-biz">企業捐贈</span>
+      <span class="th-bar"></span>
+    </div>
+    <div id="resultsList"></div>
+    <div class="load-more" id="loadMoreWrap" style="display:none">
+      <button class="btn-load-more" onclick="loadMore()">載入更多 ▼</button>
+    </div>
+  </div>
+</div><!-- /resultsPage -->
+
+<!-- ===== CANDIDATE PAGE ===== -->
+<div id="candidatePage" class="page">
+
+  <div class="back-bar">
+    <button class="back-btn" id="backBtn">← 返回結果</button>
+  </div>
+
+  <div class="candidate-hero">
+    <div class="cand-inner">
+      <div>
+        <div class="cand-name"    id="candName">—</div>
+        <div class="cand-party-tag" id="candPartyTag">—</div>
+        <div class="cand-details" id="candDetails"></div>
+      </div>
+      <div class="ranking-cards" id="rankingCards"></div>
+    </div>
+  </div>
+
+  <div class="breakdown-section">
+    <div class="total-banner">
+      <div>
+        <div class="total-label">政治獻金總收入</div>
+        <div class="total-amount" id="candTotal">—</div>
+      </div>
+      <div class="total-right">
+        <div class="expense-label">總支出</div>
+        <div class="expense-val"  id="candExpense">—</div>
+      </div>
+    </div>
+
+    <div class="bk-title">捐款來源細目</div>
+    <table class="bk-table">
+      <thead>
+        <tr>
+          <th>類別</th>
+          <th></th>
+          <th class="r">比例</th>
+          <th class="r">金額</th>
+        </tr>
+      </thead>
+      <tbody id="bkBody"></tbody>
+    </table>
+
+    <div class="donut-section">
+      <div class="donut-wrap">
+        <canvas id="donutCanvas" width="220" height="220"></canvas>
+        <div class="donut-center">
+          <div class="donut-center-val" id="donutVal">—</div>
+          <div class="donut-center-lbl">總收入</div>
+        </div>
+      </div>
+      <div class="legend-grid" id="legendGrid"></div>
+    </div>
+  </div>
+</div><!-- /candidatePage -->
+
+<script>
+/* ============================================================
+   DATA & STATE
+   ============================================================ */
+let DATA    = [];          // processed records
+let FILTERS = {            // current filter state
+  name:      '',
+  party:     '',
+  city:      '',
+  gender:    '',
+  elected:   '',
+  committee: '',
+};
+let SORT          = 'total';
+let filtered      = [];
+let displayCount  = 30;
+let prevPage      = 'landing'; // for back-button
+
+/* ============================================================
+   PARTY COLOURS
+   ============================================================ */
+const PARTY_COLORS = {
+  '民主進步黨':       '#1B9931',
+  '中國國民黨':       '#1565C0',
+  '時代力量':         '#C8A200',
+  '親民黨':           '#FF6B35',
+  '無黨籍':           '#808080',
+  '綠黨社會民主黨聯盟':'#4CAF50',
+  '民國黨':           '#9C27B0',
+  '台灣團結聯盟':     '#2196F3',
+  '信心希望聯盟':     '#FF9800',
+  '軍公教聯盟黨':     '#607D8B',
+  '無黨團結聯盟':     '#795548',
+  '新黨':             '#F44336',
+  '健保免費連線':     '#00BCD4',
+  '樹黨':             '#8BC34A',
+  '人民民主陣線':     '#E91E63',
+  '自由台灣黨':       '#00ACC1',
+  '中華統一促進黨':   '#FF5722',
+  '大愛憲改聯盟':     '#9E9E9E',
+  '中國生產黨':       '#FF1744',
+  '中華民國機車黨':   '#FFAB00',
+  '泛盟黨':           '#6D4C41',
+  '勞工黨':           '#E53935',
+  '社會福利黨':       '#00897B',
+};
+const partyColor = p => PARTY_COLORS[p] || '#888';
+
+/* ============================================================
+   FORMAT HELPERS
+   ============================================================ */
+const cleanNum = v => {
+  if (typeof v === 'number') return isNaN(v) ? 0 : v;
+  if (!v || v === 'NaN') return 0;
+  return parseInt(String(v).replace(/,/g,'')) || 0;
+};
+const fmtShort = n => {
+  if (!n) return '0';
+  if (n >= 1e8) return (n/1e8).toFixed(1)+'億';
+  if (n >= 1e4) return Math.round(n/1e4)+'萬';
+  return n.toLocaleString();
+};
+const fmtFull = n => n ? 'NT$'+Math.round(n).toLocaleString('zh-TW') : 'NT$0';
+
+/* ============================================================
+   CSV PARSER (browser-side, RFC 4180)
+   ============================================================ */
+function parseCSV(text) {
+  const rows = [];
+  let i = 0, len = text.length;
+  while (i < len) {
+    const row = [];
+    while (i < len && text[i] !== '\n') {
+      if (text[i] === '"') {
+        i++;
+        let cell = '';
+        while (i < len) {
+          if (text[i] === '"' && text[i+1] === '"') { cell += '"'; i += 2; }
+          else if (text[i] === '"') { i++; break; }
+          else { cell += text[i++]; }
+        }
+        row.push(cell);
+        if (text[i] === ',') i++;
+      } else {
+        let start = i;
+        while (i < len && text[i] !== ',' && text[i] !== '\n') i++;
+        row.push(text.slice(start, i));
+        if (text[i] === ',') i++;
+      }
+    }
+    if (text[i] === '\n') i++;
+    if (row.length > 1) rows.push(row);
+  }
+  return rows;
+}
+
+function processCSV(rows) {
+  const headers = rows[0];
+  const idx = h => headers.indexOf(h);
+  return rows.slice(1).map(r => {
+    const total = cleanNum(r[idx('總收入')]);
+    return {
+      area:        r[idx('地區')]         || '',
+      name:        r[idx('姓名')]         || '',
+      party:       r[idx('推薦政黨')]     || '',
+      votes:       cleanNum(r[idx('得票數')]),
+      voteRate:    r[idx('得票率')]        || '',
+      elected:     r[idx('當選註記')] === '*',
+      incumbent:   r[idx('是否現任')]     || '',
+      committee:   r[idx('委員會')]       || '',
+      gender:      r[idx('性別')]         || '',
+      birthYear:   cleanNum(r[idx('出生年次')]),
+      bizCount:    cleanNum(r[idx('捐贈企業數')]),
+      total,
+      personal:    cleanNum(r[idx('個人捐贈收入')]),
+      personalPct: r[idx('個人捐贈比例')] || '',
+      biz:         cleanNum(r[idx('營利事業捐贈收入')]),
+      bizPct:      r[idx('營利事業捐贈比例')] || '',
+      partyCont:   cleanNum(r[idx('政黨捐贈收入')]),
+      partyPct:    r[idx('政黨捐贈收入比例')] || '',
+      org:         cleanNum(r[idx('人民團體捐贈收入')]),
+      orgPct:      r[idx('人民團體收入比例')] || '',
+      anon:        cleanNum(r[idx('匿名捐贈收入')]),
+      anonPct:     r[idx('匿名捐贈比例')] || '',
+      other:       cleanNum(r[idx('其他收入')]),
+      otherPct:    r[idx('其他收入比例')] || '',
+      over30k:     cleanNum(r[idx('超過三萬元之收入')]),
+      expense:     cleanNum(r[idx('總支出')]),
+    };
+  });
+}
+
+/* derive ranks after processing */
+function addRanks(data) {
+  const sorted = [...data].sort((a,b) => b.total - a.total);
+  sorted.forEach((d,i) => { d.rankNational = i+1; });
+
+  // party rank
+  const byParty = {};
+  data.forEach(d => { (byParty[d.party] = byParty[d.party]||[]).push(d); });
+  Object.values(byParty).forEach(arr => {
+    arr.sort((a,b)=>b.total-a.total).forEach((d,i)=>{ d.rankParty=i+1; d.partySize=arr.length; });
+  });
+
+  // area rank
+  const byArea = {};
+  data.forEach(d => { (byArea[d.area] = byArea[d.area]||[]).push(d); });
+  Object.values(byArea).forEach(arr => {
+    arr.sort((a,b)=>b.total-a.total).forEach((d,i)=>{ d.rankArea=i+1; d.areaSize=arr.length; });
+  });
+
+  return data;
+}
+
+/* extract city prefix from area string */
+function cityOf(area) {
+  const m = area.match(/^(.+?)(第\d+選區|原住民)/);
+  return m ? m[1] : area;
+}
+
+/* ============================================================
+   BOOT: fetch CSV → parse → populate UI
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  spawnBills();
+  setLoaderProgress(10, '讀取資料中…');
+
+  fetch('A05_basic_all.csv')
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP '+r.status);
+      setLoaderProgress(40, '解析 CSV…');
+      return r.text();
+    })
+    .then(text => {
+      setLoaderProgress(70, '計算排名…');
+      const rows = parseCSV(text.trim());
+      DATA = addRanks(processCSV(rows));
+      setLoaderProgress(90, '載入完成');
+      populateSelects();
+      buildHeroStats();
+      buildPicks();
+      setTimeout(() => {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+      }, 300);
+    })
+    .catch(err => {
+      document.getElementById('loaderText').textContent = '⚠ 無法讀取資料：' + err.message;
+    });
+
+  // nav links
+  document.querySelectorAll('[data-page]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      showPage(a.dataset.page);
+    });
+  });
+
+  // enter key on inputs
+  ['heroNameInput','resNameInput'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key==='Enter') runSearch();
+    });
+  });
+
+  // mirror filter selects between hero & results panels
+  ['Party','City','Gender','Elected','Committee'].forEach(key => {
+    const heroEl = document.getElementById('hero'+key);
+    const resEl  = document.getElementById('res'+key);
+    heroEl.addEventListener('change', () => { resEl.value = heroEl.value; applyFilters(); });
+    resEl.addEventListener('change',  () => { heroEl.value = resEl.value; applyFilters(); });
+  });
+});
+
+function setLoaderProgress(pct, text) {
+  document.getElementById('loaderBar').style.width = pct+'%';
+  document.getElementById('loaderText').textContent = text;
+}
+
+/* ============================================================
+   POPULATE SELECTS
+   ============================================================ */
+function populateSelects() {
+  const parties    = [...new Set(DATA.map(d=>d.party))].sort();
+  const cities     = [...new Set(DATA.map(d=>cityOf(d.area)))].sort();
+  const committees = [...new Set(DATA.map(d=>d.committee).filter(Boolean))].sort();
+
+  const addOpts = (selIds, values, label = v=>v) => {
+    selIds.forEach(id => {
+      const el = document.getElementById(id);
+      values.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = label(v);
+        el.appendChild(o);
+      });
+    });
+  };
+
+  addOpts(['heroParty','resParty'], parties);
+  addOpts(['heroCity', 'resCity'],  cities);
+  addOpts(['heroCommittee','resCommittee'], committees);
+}
+
+/* ============================================================
+   HERO STATS
+   ============================================================ */
+function buildHeroStats() {
+  const totalMoney  = DATA.reduce((s,d)=>s+d.total,0);
+  const totalBiz    = DATA.reduce((s,d)=>s+d.biz,  0);
+  const electedCnt  = DATA.filter(d=>d.elected).length;
+  document.getElementById('statTotal'  ).textContent = DATA.length + ' 位';
+  document.getElementById('statMoney'  ).textContent = fmtShort(totalMoney);
+  document.getElementById('statElected').textContent = electedCnt + ' 席';
+  document.getElementById('statBiz'    ).textContent = fmtShort(totalBiz);
+}
+
+/* ============================================================
+   EDITOR PICKS
+   ============================================================ */
+function buildPicks() {
+  const top1       = [...DATA].sort((a,b)=>b.total   -a.total   )[0];
+  const topBizCnt  = [...DATA].sort((a,b)=>b.bizCount-a.bizCount)[0];
+  const topBiz     = [...DATA].sort((a,b)=>b.biz     -a.biz     )[0];
+  const topAnon    = [...DATA].sort((a,b)=>b.anon    -a.anon    )[0];
+  const poorElect  = [...DATA].filter(d=>d.elected).sort((a,b)=>a.total-b.total)[0];
+  const topParty   = [...DATA].sort((a,b)=>b.partyCont-a.partyCont)[0];
+
+  const picks = [
+    { icon:'👑', label:'獻金王者',     headline:`${top1.name}：本屆收最多`,
+      desc:`來自 ${top1.area}，代表${top1.party}，創下本屆最高政治獻金紀錄。`,
+      amount: fmtShort(top1.total), d: top1 },
+    { icon:'🏢', label:'企業寵兒',     headline:`${topBizCnt.name}：${topBizCnt.bizCount} 家企業捐款`,
+      desc:`來自 ${topBizCnt.area}，企業捐贈家數居本屆之冠，商業網絡驚人。`,
+      amount: topBizCnt.bizCount+' 家', d: topBizCnt },
+    { icon:'💼', label:'企業金流最高', headline:`${topBiz.name}：企業捐贈最多`,
+      desc:`來自 ${topBiz.area}，企業捐贈佔總收入 ${topBiz.bizPct}。`,
+      amount: fmtShort(topBiz.biz), d: topBiz },
+    { icon:'🕵️', label:'匿名捐款之王', headline:`${topAnon.name}：匿名比例驚人`,
+      desc:`高達 ${topAnon.anonPct} 的捐款來自匿名，來源成謎。`,
+      amount: fmtShort(topAnon.anon), d: topAnon },
+    { icon:'🌿', label:'素人當選',     headline:`${poorElect.name}：低獻金當選`,
+      desc:`僅靠 ${fmtShort(poorElect.total)} 成功贏得席位，金錢不是萬能。`,
+      amount: fmtShort(poorElect.total), d: poorElect },
+    { icon:'🎪', label:'黨捐冠軍',     headline:`${topParty.name}：黨捐比例最高`,
+      desc:`政黨捐贈佔總收入 ${topParty.partyPct}，來自 ${topParty.area}。`,
+      amount: fmtShort(topParty.partyCont), d: topParty },
+  ];
+
+  document.getElementById('picksGrid').innerHTML = picks.map(p => `
+    <div class="pick-card" onclick="openCandidate(DATA.indexOf(DATA.find(x=>x.name==='${p.d.name}'&&x.area==='${p.d.area}')))">
+      <div class="pick-icon">${p.icon}</div>
+      <div class="pick-label">${p.label}</div>
+      <div class="pick-headline">${p.headline}</div>
+      <div class="pick-desc">${p.desc}</div>
+      <div class="pick-amount">${p.amount}</div>
+    </div>`
+  ).join('');
+}
+
+/* ============================================================
+   PAGE SWITCHING
+   ============================================================ */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(name+'Page').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   FILTER STATE → active-tags rendering
+   ============================================================ */
+const FILTER_LABELS = {
+  name:'姓名', party:'政黨', city:'縣市',
+  gender:'性別', elected:'當選', committee:'委員會'
+};
+const ELECTED_LABEL = { '1':'已當選', '0':'未當選' };
+
+function syncFilterStateFromDOM() {
+  // read from whichever panel is in sync
+  FILTERS.name      = document.getElementById('heroNameInput').value.trim()
+                   || document.getElementById('resNameInput').value.trim();
+  FILTERS.party     = document.getElementById('heroParty').value;
+  FILTERS.city      = document.getElementById('heroCity').value;
+  FILTERS.gender    = document.getElementById('heroGender').value;
+  FILTERS.elected   = document.getElementById('heroElected').value;
+  FILTERS.committee = document.getElementById('heroCommittee').value;
+}
+
+function renderActiveTags() {
+  const tags = Object.entries(FILTERS)
+    .filter(([,v])=>v!=='')
+    .map(([k,v]) => {
+      const label = k==='elected' ? ELECTED_LABEL[v]||v : v;
+      return `<span class="filter-tag">${FILTER_LABELS[k]}：${label}
+        <span class="rm" onclick="clearFilter('${k}')">✕</span></span>`;
+    }).join('');
+  document.getElementById('heroActiveTags').innerHTML = tags;
+  document.getElementById('resActiveTags').innerHTML  = tags;
+}
+
+function clearFilter(key) {
+  FILTERS[key] = '';
+  // reset DOM
+  if (key==='name') {
+    document.getElementById('heroNameInput').value='';
+    document.getElementById('resNameInput').value='';
+  } else {
+    const capKey = key.charAt(0).toUpperCase()+key.slice(1);
+    document.getElementById('hero'+capKey).value='';
+    document.getElementById('res'+capKey).value='';
+  }
+  applyFilters();
+}
+
+function resetFilters() {
+  Object.keys(FILTERS).forEach(k=>FILTERS[k]='');
+  document.getElementById('heroNameInput').value='';
+  document.getElementById('resNameInput').value='';
+  ['Party','City','Gender','Elected','Committee'].forEach(k => {
+    document.getElementById('hero'+k).value='';
+    document.getElementById('res'+k).value='';
+  });
+  applyFilters();
+}
+
+/* ============================================================
+   SEARCH / FILTER ENTRY POINTS
+   ============================================================ */
+function runSearch() {
+  syncFilterStateFromDOM();
+  // mirror name input
+  const heroVal = document.getElementById('heroNameInput').value.trim();
+  const resVal  = document.getElementById('resNameInput').value.trim();
+  FILTERS.name  = heroVal || resVal;
+  document.getElementById('heroNameInput').value = FILTERS.name;
+  document.getElementById('resNameInput').value  = FILTERS.name;
+
+  displayCount = 30;
+  applyFilters();
+  prevPage = 'landing';
+  showPage('results');
+}
+
+function quickSearch(name, party='', city='', elected='') {
+  resetFilters();
+  FILTERS.name    = name;
+  FILTERS.party   = party;
+  FILTERS.city    = city;
+  FILTERS.elected = elected;
+  document.getElementById('heroNameInput').value = name;
+  document.getElementById('resNameInput').value  = name;
+  if (party)   { document.getElementById('heroParty').value=party;   document.getElementById('resParty').value=party; }
+  if (city)    { document.getElementById('heroCity').value=city;     document.getElementById('resCity').value=city; }
+  if (elected) { document.getElementById('heroElected').value=elected; document.getElementById('resElected').value=elected; }
+  displayCount = 30;
+  applyFilters();
+  prevPage = 'landing';
+  showPage('results');
+}
+
+function quickSearchElected(yes) {
+  quickSearch('','','', yes?'1':'0');
+}
+
+function applyFilters() {
+  syncFilterStateFromDOM();
+  renderActiveTags();
+
+  const q = FILTERS.name.toLowerCase();
+  filtered = DATA.filter(d => {
+    if (q && !d.name.includes(q) && !d.area.includes(q)) return false;
+    if (FILTERS.party     && d.party     !== FILTERS.party)     return false;
+    if (FILTERS.city      && cityOf(d.area) !== FILTERS.city)   return false;
+    if (FILTERS.gender    && d.gender    !== FILTERS.gender)    return false;
+    if (FILTERS.elected==='1' && !d.elected)  return false;
+    if (FILTERS.elected==='0' &&  d.elected)  return false;
+    if (FILTERS.committee && d.committee !== FILTERS.committee) return false;
+    return true;
+  });
+  filtered.sort((a,b) => b[SORT]-a[SORT]);
+  renderResults();
+}
+
+/* ============================================================
+   SORT
+   ============================================================ */
+function setSort(btn) {
+  SORT = btn.dataset.sort;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filtered.sort((a,b)=>b[SORT]-a[SORT]);
+  displayCount = 30;
+  renderResults();
+}
+
+/* ============================================================
+   RENDER RESULTS
+   ============================================================ */
+function renderResults() {
+  const visible = filtered.slice(0, displayCount);
+  const maxVal  = filtered.length ? filtered[0][SORT] || 1 : 1;
+
+  // summary
+  const totalAmt   = filtered.reduce((s,d)=>s+d.total,0);
+  const electCnt   = filtered.filter(d=>d.elected).length;
+  document.getElementById('resultsSummary').innerHTML = `
+    <div class="stat-item"><div class="sum-val">${filtered.length}</div><div class="sum-lbl">搜尋結果</div></div>
+    <div class="stat-item"><div class="sum-val">${fmtShort(totalAmt)}</div><div class="sum-lbl">獻金合計</div></div>
+    <div class="stat-item"><div class="sum-val">${electCnt}</div><div class="sum-lbl">當選者</div></div>
+  `;
+
+  document.getElementById('resultsList').innerHTML = visible.map((d,i) => {
+    const rank = i+1;
+    const pct  = maxVal ? Math.round(d[SORT]/maxVal*100) : 0;
+    return `
+    <div class="result-item" onclick="openCandidate(${DATA.indexOf(d)})">
+      <div class="result-rank ${rank<=3?'top3':''}">
+        ${rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank}
+      </div>
+      <div class="result-info">
+        <div class="result-name">${d.name}</div>
+        <div class="result-meta">
+          <span class="party-dot" style="background:${partyColor(d.party)}"></span>
+          ${d.party}
+          <span>${d.area}</span>
+          ${d.elected ? '<span class="elected-badge">✓ 當選</span>' : ''}
+          ${d.committee ? '<span>'+d.committee+'</span>' : ''}
+        </div>
+      </div>
+      <div class="result-total">${fmtFull(d.total)}</div>
+      <div class="result-biz">${fmtFull(d.biz)}<br><span style="font-size:.65rem;color:var(--muted)">${d.bizPct}</span></div>
+      <div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${partyColor(d.party)}88"></div></div></div>
+    </div>`;
+  }).join('') || '<div style="padding:3rem 1rem;text-align:center;color:var(--muted)">找不到符合條件的候選人</div>';
+
+  document.getElementById('loadMoreWrap').style.display =
+    filtered.length > displayCount ? '' : 'none';
+}
+
+function loadMore() {
+  displayCount += 30;
+  renderResults();
+}
+
+/* ============================================================
+   CANDIDATE PAGE
+   ============================================================ */
+function openCandidate(idx) {
+  const d = DATA[idx];
+  prevPage = 'results';
+  document.getElementById('backBtn').onclick = () => showPage(prevPage);
+
+  document.getElementById('candName').textContent = d.name;
+
+  const tag = document.getElementById('candPartyTag');
+  tag.textContent = d.party;
+  tag.style.cssText = `background:${partyColor(d.party)}22;color:${partyColor(d.party)};border:1px solid ${partyColor(d.party)}55`;
+
+  document.getElementById('candDetails').innerHTML = `
+    <div class="cand-detail-row"><strong>選區</strong><span>${d.area}</span></div>
+    <div class="cand-detail-row"><strong>委員會</strong><span>${d.committee||'—'}</span></div>
+    <div class="cand-detail-row"><strong>性別</strong><span>${d.gender}</span></div>
+    <div class="cand-detail-row"><strong>出生年次</strong><span>民國 ${d.birthYear-1911} 年</span></div>
+    <div class="cand-detail-row"><strong>是否現任</strong><span>${d.incumbent}</span></div>
+    <div class="cand-detail-row"><strong>得票率</strong><span>${d.voteRate}（${d.votes.toLocaleString()} 票）</span></div>
+    <div class="cand-detail-row"><strong>選舉結果</strong><span style="color:${d.elected?'#4CAF50':'#F44336'}">${d.elected?'✓ 當選':'✗ 落選'}</span></div>
+  `;
+
+  document.getElementById('rankingCards').innerHTML = `
+    <div class="rank-card">
+      <div class="rank-num-big">#${d.rankNational}<small>/${DATA.length}</small></div>
+      <div><div class="rank-title">全國排名</div><div class="rank-subtitle">依獻金總額</div></div>
+    </div>
+    <div class="rank-card">
+      <div class="rank-num-big">#${d.rankParty}<small>/${d.partySize}</small></div>
+      <div><div class="rank-title">黨內排名</div><div class="rank-subtitle">${d.party}</div></div>
+    </div>
+    <div class="rank-card">
+      <div class="rank-num-big">#${d.rankArea}<small>/${d.areaSize}</small></div>
+      <div><div class="rank-title">選區排名</div><div class="rank-subtitle">${d.area}</div></div>
+    </div>
+  `;
+
+  document.getElementById('candTotal'  ).textContent = fmtFull(d.total);
+  document.getElementById('candExpense').textContent = fmtFull(d.expense);
+  document.getElementById('donutVal'   ).textContent = fmtShort(d.total);
+
+  const cats = [
+    { name:'個人捐贈',     amt:d.personal,  pct:d.personalPct, color:'#D4AF37' },
+    { name:'營利事業捐贈', amt:d.biz,       pct:d.bizPct,      color:'#C0392B' },
+    { name:'政黨捐贈',     amt:d.partyCont, pct:d.partyPct,    color:'#1565C0' },
+    { name:'人民團體捐贈', amt:d.org,       pct:d.orgPct,      color:'#1B9931' },
+    { name:'匿名捐贈',     amt:d.anon,      pct:d.anonPct,     color:'#9C27B0' },
+    { name:'其他收入',     amt:d.other,     pct:d.otherPct,    color:'#607D8B' },
+  ].filter(c=>c.amt>0);
+
+  const maxAmt = cats.length ? Math.max(...cats.map(c=>c.amt)) : 1;
+
+  document.getElementById('bkBody').innerHTML = cats.map(c=>`
+    <tr>
+      <td class="bk-cat">${c.name}</td>
+      <td class="bk-bar-cell"><div class="bk-bar-bg"><div class="bk-bar-fill" style="width:${Math.round(c.amt/maxAmt*100)}%;background:${c.color}"></div></div></td>
+      <td class="bk-pct">${c.pct}</td>
+      <td class="bk-amt">${fmtFull(c.amt)}</td>
+    </tr>`).join('');
+
+  drawDonut(cats);
+  document.getElementById('legendGrid').innerHTML = cats.map(c=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${c.color}"></div>
+      <div class="legend-name">${c.name}</div>
+      <div class="legend-pct">${c.pct}</div>
+    </div>`).join('');
+
+  showPage('candidate');
+}
+
+/* ============================================================
+   DONUT CHART
+   ============================================================ */
+function drawDonut(cats) {
+  const canvas = document.getElementById('donutCanvas');
+  const ctx    = canvas.getContext('2d');
+  ctx.clearRect(0,0,220,220);
+  const total = cats.reduce((s,c)=>s+c.amt,0);
+  if (!total) return;
+  let angle = -Math.PI/2;
+  cats.forEach(c => {
+    const slice = (c.amt/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(110,110);
+    ctx.arc(110,110,90,angle,angle+slice);
+    ctx.closePath();
+    ctx.fillStyle = c.color;
+    ctx.fill();
+    angle += slice;
+  });
+  // hole
+  ctx.beginPath();
+  ctx.arc(110,110,52,0,Math.PI*2);
+  ctx.fillStyle = '#0D0D1A';
+  ctx.fill();
+  // thin ring
+  ctx.beginPath();
+  ctx.arc(110,110,90,0,Math.PI*2);
+  ctx.strokeStyle='rgba(212,175,55,.08)';
+  ctx.lineWidth=1;
+  ctx.stroke();
+}
+
+/* ============================================================
+   FLOATING BILLS (hero decoration)
+   ============================================================ */
+function spawnBills() {
+  const icons = ['💵','💴','💶','💷','💰','💸','🏦','📊'];
+  const wrap  = document.getElementById('floatingBills');
+  for (let i=0; i<22; i++) {
+    const el = document.createElement('div');
+    el.className = 'bill';
+    el.textContent = icons[Math.floor(Math.random()*icons.length)];
+    el.style.left              = (Math.random()*100)+'%';
+    el.style.fontSize          = (1.4+Math.random()*1.8)+'rem';
+    el.style.animationDuration = (14+Math.random()*18)+'s';
+    el.style.animationDelay   = (-Math.random()*28)+'s';
+    wrap.appendChild(el);
+  }
+}
+</script>
+</body>
+</html>
